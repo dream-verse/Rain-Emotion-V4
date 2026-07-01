@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DREAMVERSE | The Last Train V4</title>
+<style>
+  :root{
+    --railway-black:#101820;
+    --steel-grey:#4F5D75;
+    --rain-blue:#2C5F7C;
+    --warm-lamp:#F2C14E;
+    --fog-white:#F8F9FA;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--railway-black);
+    color:var(--fog-white);
+    font-family:'Georgia', 'Iowan Old Style', serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Palatino Linotype','Book Antiqua', Palatino, serif;
+    font-weight:400;
+    letter-spacing:0.02em;
+  }
+
+  .mono{
+    font-family:'Courier New', Courier, monospace;
+    letter-spacing:0.08em;
+  }
+
+  ::selection{ background:var(--warm-lamp); color:var(--railway-black); }
+  a{ color:inherit; text-decoration:none; }
+
+  section{
+    position:relative;
+    width:100%;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:90px 20px;
+    overflow:hidden;
+  }
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.35em;
+    font-size:0.7rem;
+    color:var(--warm-lamp);
+    margin-bottom:18px;
+    opacity:0.85;
+  }
+  .section-title{
+    font-size:clamp(1.8rem,4vw,2.8rem);
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .section-sub{
+    text-align:center;
+    color:#c9d2dc;
+    max-width:560px;
+    font-size:1rem;
+    opacity:0.85;
+    margin-bottom:56px;
+    line-height:1.7;
+  }
+
+  .fade-in{
+    opacity:0;
+    transform:translateY(30px);
+    transition:opacity 1.4s ease, transform 1.4s ease;
+  }
+  .fade-in.visible{ opacity:1; transform:translateY(0); }
+
+  /* ============ PROGRESS BAR ============ */
+  #progress-bar{
+    position:fixed; top:0; left:0;
+    height:3px; width:0%;
+    background:linear-gradient(90deg, var(--warm-lamp), var(--rain-blue));
+    z-index:9999;
+    box-shadow:0 0 12px rgba(242,193,78,0.6);
+    transition:width 0.1s linear;
+  }
+
+  /* ============ GLOBAL RAIN CANVAS ============ */
+  #rain-canvas{
+    position:fixed; top:0; left:0;
+    width:100%; height:100%;
+    z-index:1;
+    pointer-events:none;
+    opacity:0.55;
+  }
+
+  /* ============ FOG ============ */
+  .fog-layer{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    z-index:2;
+    background:
+      radial-gradient(ellipse at 20% 100%, rgba(248,249,250,0.05), transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(248,249,250,0.04), transparent 55%);
+  }
+
+  /* ============ OPENING ============ */
+  #opening{
+    z-index:3;
+    background:
+      linear-gradient(180deg, #0a0f16 0%, var(--railway-black) 55%, #0c1119 100%);
+  }
+  .platform-scene{
+    position:absolute;
+    inset:0;
+    z-index:1;
+  }
+  .lamp-glow{
+    position:absolute;
+    top:12%;
+    width:120px; height:220px;
+    background:radial-gradient(ellipse at 50% 0%, rgba(242,193,78,0.35), transparent 70%);
+    filter:blur(4px);
+  }
+  .lamp-glow.l1{ left:12%; }
+  .lamp-glow.l2{ left:70%; top:8%; }
+  .train-silhouette{
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:38%;
+    background:linear-gradient(180deg, #050a10 0%, #0c141d 100%);
+    border-top:2px solid rgba(242,193,78,0.15);
+  }
+  .train-window-row{
+    position:absolute;
+    bottom:60%;
+    left:0; right:0;
+    display:flex;
+    justify-content:space-evenly;
+    padding:0 6%;
+  }
+  .train-win{
+    width:8%;
+    aspect-ratio:1.4/1;
+    background:rgba(242,193,78,0.18);
+    border-radius:3px;
+    box-shadow:0 0 18px rgba(242,193,78,0.15);
+    animation:winFlicker 6s ease-in-out infinite;
+  }
+  .train-win:nth-child(odd){ animation-delay:1.4s; }
+  .train-win:nth-child(3n){ background:rgba(242,193,78,0.05); animation:none; }
+  @keyframes winFlicker{
+    0%,100%{ opacity:1; }
+    50%{ opacity:0.6; }
+  }
+
+  .opening-content{
+    position:relative;
+    z-index:4;
+    text-align:center;
+    max-width:800px;
+  }
+  .brand-tag{
+    font-size:0.75rem;
+    letter-spacing:0.4em;
+    color:var(--rain-blue);
+    text-transform:uppercase;
+    margin-bottom:26px;
+    opacity:0.9;
+  }
+  .opening-title{
+    font-size:clamp(2.1rem,6vw,4rem);
+    line-height:1.3;
+    color:var(--fog-white);
+    text-shadow:0 0 30px rgba(242,193,78,0.15);
+    margin-bottom:14px;
+  }
+  .opening-sub{
+    font-size:1.05rem;
+    color:#b8c2cc;
+    font-style:italic;
+    margin-bottom:34px;
+  }
+  .board-btn{
+    padding:16px 44px;
+    border:1px solid rgba(242,193,78,0.5);
+    border-radius:2px;
+    background:rgba(242,193,78,0.08);
+    color:var(--fog-white);
+    font-size:0.95rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:all 0.5s ease;
+  }
+  .board-btn:hover{
+    background:var(--warm-lamp);
+    color:var(--railway-black);
+    box-shadow:0 0 34px rgba(242,193,78,0.55);
+    transform:translateY(-3px);
+  }
+  .scroll-hint{
+    position:absolute;
+    bottom:34px; left:50%;
+    transform:translateX(-50%);
+    font-size:0.68rem;
+    letter-spacing:0.3em;
+    color:#8b97a3;
+    animation:hintBob 2.4s ease-in-out infinite;
+    z-index:4;
+  }
+  @keyframes hintBob{
+    0%,100%{ transform:translate(-50%,0); opacity:0.5; }
+    50%{ transform:translate(-50%,8px); opacity:0.9; }
+  }
+
+  /* ============ SECTION 1: PLATFORM MEMORIES ============ */
+  #platform{
+    background:linear-gradient(180deg, #0c1119 0%, #121b26 100%);
+  }
+  .platform-items{
+    display:flex;
+    flex-wrap:wrap;
+    gap:40px;
+    justify-content:center;
+    max-width:900px;
+    z-index:3;
+  }
+  .platform-card{
+    width:230px;
+    padding:38px 26px;
+    text-align:center;
+    background:rgba(79,93,117,0.1);
+    border:1px solid rgba(79,93,117,0.3);
+    border-radius:6px;
+    transition:all 0.5s ease;
+  }
+  .platform-card:hover{
+    border-color:var(--warm-lamp);
+    background:rgba(242,193,78,0.06);
+    transform:translateY(-6px);
+    box-shadow:0 14px 34px rgba(0,0,0,0.4);
+  }
+  .platform-icon{
+    font-size:2.2rem;
+    margin-bottom:16px;
+    color:var(--warm-lamp);
+  }
+  .platform-card h3{
+    font-size:1.1rem;
+    margin-bottom:10px;
+    letter-spacing:0.04em;
+  }
+  .platform-card p{
+    font-size:0.88rem;
+    color:#b8c2cc;
+    line-height:1.6;
+  }
+  .sound-btn{
+    margin-top:48px;
+    padding:12px 28px;
+    border:1px solid rgba(242,193,78,0.35);
+    border-radius:30px;
+    background:transparent;
+    color:var(--warm-lamp);
+    font-size:0.82rem;
+    letter-spacing:0.1em;
+    cursor:pointer;
+    transition:all 0.4s ease;
+    z-index:3;
+  }
+  .sound-btn:hover{ background:rgba(242,193,78,0.12); }
+  .sound-btn.active{ background:var(--warm-lamp); color:var(--railway-black); }
+
+  /* ============ SECTION 2: TICKETS ============ */
+  #tickets{
+    background:linear-gradient(180deg, #121b26 0%, #0e1520 100%);
+  }
+  .ticket-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:30px;
+    justify-content:center;
+    max-width:1000px;
+    z-index:3;
+  }
+  .ticket{
+    position:relative;
+    width:280px;
+    background:linear-gradient(135deg, #f2e9d8, #e8dcc0);
+    color:#2a2620;
+    border-radius:8px;
+    padding:26px 24px;
+    cursor:pointer;
+    transform:rotate(var(--rot,0deg));
+    transition:transform 0.4s ease, box-shadow 0.4s ease;
+    box-shadow:0 10px 24px rgba(0,0,0,0.35);
+    font-family:'Courier New', monospace;
+    overflow:hidden;
+  }
+  .ticket:nth-child(1){ --rot:-2deg; }
+  .ticket:nth-child(2){ --rot:1.5deg; }
+  .ticket:nth-child(3){ --rot:-1deg; }
+  .ticket:nth-child(4){ --rot:2deg; }
+  .ticket:hover{
+    transform:rotate(0deg) translateY(-8px) scale(1.03);
+    box-shadow:0 20px 40px rgba(0,0,0,0.5);
+  }
+  .ticket::before{
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:0;
+    border-left:2px dashed rgba(42,38,32,0.35);
+  }
+  .ticket-row{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    opacity:0.7;
+    margin-bottom:8px;
+  }
+  .ticket-route{
+    font-size:1.15rem;
+    font-weight:bold;
+    margin:10px 0 6px;
+    letter-spacing:0.02em;
+  }
+  .ticket-note{
+    font-size:0.72rem;
+    opacity:0.65;
+    font-style:italic;
+  }
+  .ticket-punch{
+    position:absolute;
+    right:14px; top:50%;
+    transform:translateY(-50%);
+    width:26px; height:26px;
+    border-radius:50%;
+    background:var(--railway-black);
+  }
+
+  /* ============ SECTION 3: PASSING WINDOWS ============ */
+  #windows{
+    background:linear-gradient(180deg, #0e1520 0%, #0a0f16 100%);
+  }
+  .window-frame{
+    position:relative;
+    width:min(90vw,720px);
+    height:420px;
+    border-radius:16px;
+    background:#05080c;
+    border:14px solid #1c2530;
+    box-shadow:inset 0 0 60px rgba(0,0,0,0.6), 0 20px 50px rgba(0,0,0,0.5);
+    overflow:hidden;
+    z-index:3;
+  }
+  .window-frame::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg, rgba(255,255,255,0.05), transparent 30%, transparent 70%, rgba(0,0,0,0.3));
+    pointer-events:none;
+  }
+  .scene-layer{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    transition:opacity 1.2s ease;
+  }
+  .scene-layer.active{ opacity:1; }
+
+  .scene-rain{ background:linear-gradient(180deg,#1a2733,#0d151d); }
+  .scene-mountains{ background:linear-gradient(180deg,#25384a,#0c1620); }
+  .scene-forest{ background:linear-gradient(180deg,#16241f,#0a1310); }
+  .scene-city{ background:linear-gradient(180deg,#0e1a2c,#080d16); }
+
+  .scene-shape{ position:absolute; bottom:0; }
+  .mountain{
+    width:0; height:0;
+    border-left:110px solid transparent;
+    border-right:110px solid transparent;
+    border-bottom:180px solid #33475a;
+    opacity:0.7;
+  }
+  .tree{
+    width:0; height:0;
+    border-left:16px solid transparent;
+    border-right:16px solid transparent;
+    border-bottom:60px solid #1f3a2e;
+  }
+  .city-block{
+    position:absolute;
+    bottom:0;
+    background:#0c1420;
+    border-top:2px solid rgba(242,193,78,0.25);
+  }
+  .city-block span{
+    position:absolute;
+    width:5px; height:5px;
+    background:rgba(242,193,78,0.7);
+    border-radius:1px;
+  }
+
+  .window-caption{
+    position:absolute;
+    bottom:0; left:0; right:0;
+    padding:22px 24px;
+    background:linear-gradient(0deg, rgba(0,0,0,0.65), transparent);
+    z-index:5;
+    text-align:center;
+    opacity:0;
+    transition:opacity 1s ease;
+  }
+  .window-caption.active{ opacity:1; }
+  .window-caption p{
+    font-style:italic;
+    color:var(--fog-white);
+    font-size:1rem;
+    line-height:1.6;
+  }
+
+  .window-controls{
+    display:flex;
+    gap:14px;
+    margin-top:30px;
+    z-index:3;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .window-btn{
+    padding:10px 20px;
+    border:1px solid rgba(248,249,250,0.25);
+    border-radius:20px;
+    background:transparent;
+    color:#cfd6dc;
+    font-size:0.82rem;
+    letter-spacing:0.06em;
+    cursor:pointer;
+    transition:all 0.35s ease;
+  }
+  .window-btn.active, .window-btn:hover{
+    border-color:var(--warm-lamp);
+    color:var(--warm-lamp);
+    background:rgba(242,193,78,0.08);
+  }
+
+  /* ============ SECTION 4: EMPTY SEAT ============ */
+  #compartment{
+    background:linear-gradient(180deg, #0a0f16 0%, #121b26 100%);
+  }
+  .compartment-scene{
+    position:relative;
+    width:min(90vw,640px);
+    height:380px;
+    border-radius:14px;
+    background:linear-gradient(180deg,#161f2a,#0d141c);
+    border:1px solid rgba(79,93,117,0.35);
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    padding-bottom:50px;
+    z-index:3;
+  }
+  .seat{
+    position:relative;
+    width:130px;
+    height:170px;
+    cursor:pointer;
+    transition:transform 0.4s ease;
+  }
+  .seat:hover{ transform:translateY(-6px); }
+  .seat-back{
+    width:100%;
+    height:110px;
+    background:linear-gradient(180deg,var(--rain-blue),#1d4258);
+    border-radius:14px 14px 6px 6px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  }
+  .seat-base{
+    width:110%;
+    margin-left:-5%;
+    height:50px;
+    background:linear-gradient(180deg,#1d4258,#122e3d);
+    border-radius:8px;
+    margin-top:-6px;
+  }
+  .seat-glow{
+    position:absolute;
+    top:-30px; left:50%;
+    transform:translateX(-50%);
+    width:70px; height:70px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(242,193,78,0.3), transparent 70%);
+    animation:seatPulse 3.4s ease-in-out infinite;
+  }
+  @keyframes seatPulse{
+    0%,100%{ opacity:0.4; transform:translateX(-50%) scale(1); }
+    50%{ opacity:0.8; transform:translateX(-50%) scale(1.15); }
+  }
+  .seat-label{
+    position:absolute;
+    bottom:-34px; left:50%;
+    transform:translateX(-50%);
+    font-size:0.72rem;
+    letter-spacing:0.15em;
+    color:#8b97a3;
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  /* ============ SECTION 5: DESTINATION BOARD ============ */
+  #board-section{
+    background:linear-gradient(180deg, #121b26 0%, #0c1119 100%);
+  }
+  .departure-board{
+    width:min(92vw,760px);
+    background:#0a0d10;
+    border:3px solid #222b34;
+    border-radius:8px;
+    padding:26px 20px;
+    box-shadow:inset 0 0 30px rgba(0,0,0,0.6), 0 20px 50px rgba(0,0,0,0.4);
+    z-index:3;
+  }
+  .board-header{
+    display:flex;
+    justify-content:space-between;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    color:var(--warm-lamp);
+    text-transform:uppercase;
+    padding-bottom:14px;
+    margin-bottom:14px;
+    border-bottom:1px solid rgba(242,193,78,0.2);
+  }
+  .board-row{
+    display:grid;
+    grid-template-columns:1fr 2fr 1fr;
+    gap:12px;
+    padding:14px 8px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    cursor:pointer;
+    transition:background 0.3s ease;
+    align-items:center;
+  }
+  .board-row:hover{ background:rgba(242,193,78,0.06); }
+  .board-time{
+    font-family:'Courier New', monospace;
+    color:var(--warm-lamp);
+    font-size:0.95rem;
+    letter-spacing:0.05em;
+  }
+  .board-dest{
+    font-family:'Courier New', monospace;
+    font-size:1rem;
+    letter-spacing:0.06em;
+    color:var(--fog-white);
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  .flip-char{
+    display:inline-block;
+    animation:flipIn 0.6s ease both;
+  }
+  @keyframes flipIn{
+    0%{ transform:rotateX(90deg); opacity:0; }
+    100%{ transform:rotateX(0deg); opacity:1; }
+  }
+  .board-status{
+    font-family:'Courier New', monospace;
+    font-size:0.78rem;
+    color:#8b97a3;
+    text-align:right;
+    letter-spacing:0.05em;
+  }
+
+  /* ============ SECTION 6: SUNRISE ARRIVAL ============ */
+  #sunrise{
+    background:linear-gradient(180deg, #0a0f16 0%, #121b26 100%);
+    transition:background 2.5s ease;
+  }
+  #sunrise.arrived{
+    background:linear-gradient(180deg, #2a3550 0%, #7a5a4a 45%, #f2c14e 100%);
+  }
+  .sun-disc{
+    width:140px; height:140px;
+    border-radius:50%;
+    background:radial-gradient(circle at 40% 35%, #fff6df, #f2c14e 50%, rgba(242,193,78,0) 75%);
+    opacity:0.15;
+    margin-bottom:40px;
+    transition:opacity 2.5s ease, box-shadow 2.5s ease;
+    z-index:3;
+  }
+  #sunrise.arrived .sun-disc{
+    opacity:1;
+    box-shadow:0 0 100px 40px rgba(242,193,78,0.5);
+  }
+  .arrival-title{
+    font-size:clamp(1.8rem,4.5vw,3rem);
+    text-align:center;
+    line-height:1.4;
+    color:var(--fog-white);
+    transition:color 2s ease;
+    z-index:3;
+  }
+  #sunrise.arrived .arrival-title{ color:#1c130a; }
+  .arrival-sub{
+    margin-top:16px;
+    text-align:center;
+    color:#b8c2cc;
+    font-style:italic;
+    transition:color 2s ease;
+    z-index:3;
+  }
+  #sunrise.arrived .arrival-sub{ color:#3a2a18; }
+
+  /* ============ FINAL ============ */
+  #final{
+    background:linear-gradient(180deg, #f2c14e 0%, #121b26 45%, var(--railway-black) 100%);
+    min-height:60vh;
+  }
+  .final-title{
+    font-size:clamp(1.8rem,4vw,2.6rem);
+    text-align:center;
+    margin-bottom:10px;
+  }
+  .final-sub{
+    font-size:1.1rem;
+    text-align:center;
+    color:#cfd6dc;
+    margin-bottom:22px;
+  }
+  .final-made{
+    color:var(--warm-lamp);
+    font-size:0.95rem;
+    opacity:0.9;
+  }
+  footer{
+    text-align:center;
+    padding:28px 20px 40px;
+    background:var(--railway-black);
+    font-size:0.8rem;
+    letter-spacing:0.1em;
+    color:rgba(248,249,250,0.5);
+  }
+
+  /* ============ MODAL ============ */
+  .sky-modal{
+    position:fixed; inset:0;
+    background:rgba(16,24,32,0.85);
+    backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    z-index:10000;
+    opacity:0; pointer-events:none;
+    transition:opacity 0.5s ease;
+    padding:24px;
+  }
+  .sky-modal.open{ opacity:1; pointer-events:all; }
+  .sky-modal-box{
+    max-width:480px;
+    text-align:center;
+    background:linear-gradient(180deg, rgba(44,95,124,0.25), rgba(16,24,32,0.95));
+    border:1px solid rgba(242,193,78,0.25);
+    border-radius:12px;
+    padding:46px 38px;
+    transform:scale(0.92);
+    transition:transform 0.5s ease;
+    box-shadow:0 0 60px rgba(242,193,78,0.12);
+  }
+  .sky-modal.open .sky-modal-box{ transform:scale(1); }
+  .sky-modal-icon{
+    font-size:0.7rem;
+    margin-bottom:18px;
+    color:var(--warm-lamp);
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+  }
+  .sky-modal-quote{
+    font-size:1.3rem;
+    line-height:1.6;
+    color:var(--fog-white);
+    font-style:italic;
+    margin-bottom:22px;
+  }
+  .sky-modal-close{
+    margin-top:10px;
+    padding:10px 30px;
+    border:1px solid rgba(242,193,78,0.4);
+    border-radius:30px;
+    background:transparent;
+    color:var(--warm-lamp);
+    cursor:pointer;
+    font-size:0.85rem;
+    letter-spacing:0.08em;
+    transition:all 0.3s ease;
+  }
+  .sky-modal-close:hover{
+    background:var(--warm-lamp);
+    color:var(--railway-black);
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width:700px){
+    .platform-items{ gap:22px; }
+    .platform-card{ width:100%; max-width:300px; }
+    .ticket{ width:90%; max-width:300px; }
+    .window-frame{ height:340px; }
+    .compartment-scene{ height:320px; }
+    .board-row{ grid-template-columns:1fr 1.4fr 0.8fr; font-size:0.85rem; }
+    section{ padding:70px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<canvas id="rain-canvas"></canvas>
+<div class="fog-layer"></div>
+
+<!-- ================= OPENING ================= -->
+<section id="opening">
+  <div class="platform-scene">
+    <div class="lamp-glow l1"></div>
+    <div class="lamp-glow l2"></div>
+    <div class="train-silhouette"></div>
+    <div class="train-window-row" id="opening-windows"></div>
+  </div>
+  <div class="opening-content">
+    <div class="brand-tag">Dreamverse</div>
+    <h1 class="opening-title">Every Goodbye<br>Starts Another Journey.</h1>
+    <p class="opening-sub">Some journeys end... so new ones can begin.</p>
+    <button class="board-btn" onclick="document.getElementById('platform').scrollIntoView({behavior:'smooth'})">Board The Train</button>
+  </div>
+  <div class="scroll-hint">SCROLL TO DEPART</div>
+</section>
+
+<!-- ================= SECTION 1: PLATFORM MEMORIES ================= -->
+<section id="platform">
+  <div class="eyebrow fade-in">Section One</div>
+  <h2 class="section-title fade-in">Platform Memories</h2>
+  <p class="section-sub fade-in">Before the journey begins, we linger a while — among the things we almost left behind.</p>
+  <div class="platform-items">
+    <div class="platform-card fade-in">
+      <div class="platform-icon">🪑</div>
+      <h3>Wooden Bench</h3>
+      <p>Worn smooth by waiting travelers, holding countless quiet goodbyes and hopeful returns.</p>
+    </div>
+    <div class="platform-card fade-in">
+      <div class="platform-icon">🧳</div>
+      <h3>Old Suitcase</h3>
+      <p>Heavier with memories than belongings, carried through every version of who you've been.</p>
+    </div>
+    <div class="platform-card fade-in">
+      <div class="platform-icon">🕰️</div>
+      <h3>Station Clock</h3>
+      <p>It never rushes you. It simply reminds you that every moment is already becoming the past.</p>
+    </div>
+  </div>
+  <button class="sound-btn fade-in" id="sound-toggle">🔊 Play Ambient Rain</button>
+</section>
+
+<!-- ================= SECTION 2: TICKETS ================= -->
+<section id="tickets">
+  <div class="eyebrow fade-in">Section Two</div>
+  <h2 class="section-title fade-in">Train Tickets</h2>
+  <p class="section-sub fade-in">Each ticket is a doorway into a memory. Punch through and see where it takes you.</p>
+  <div class="ticket-grid" id="ticket-grid"></div>
+</section>
+
+<!-- ================= SECTION 3: PASSING WINDOWS ================= -->
+<section id="windows">
+  <div class="eyebrow fade-in">Section Three</div>
+  <h2 class="section-title fade-in">Passing Windows</h2>
+  <p class="section-sub fade-in">The world outside keeps changing. So do we, one landscape at a time.</p>
+  <div class="window-frame" id="window-frame">
+    <div class="scene-layer scene-rain active" id="scene-rain">
+      <canvas id="window-rain-canvas" style="width:100%;height:100%;"></canvas>
+    </div>
+    <div class="scene-layer scene-mountains" id="scene-mountains"></div>
+    <div class="scene-layer scene-forest" id="scene-forest"></div>
+    <div class="scene-layer scene-city" id="scene-city"></div>
+
+    <div class="window-caption active" data-caption="rain"><p>"Even the sky needs to cry sometimes, before it can clear."</p></div>
+    <div class="window-caption" data-caption="mountains"><p>"Some things stand still only so we can measure how far we've come."</p></div>
+    <div class="window-caption" data-caption="forest"><p>"Growth is quiet. It rarely announces itself, yet it never truly stops."</p></div>
+    <div class="window-caption" data-caption="city"><p>"Every light in the distance is someone else's beginning, just like yours."</p></div>
+  </div>
+  <div class="window-controls">
+    <button class="window-btn active" data-scene="rain">Rain</button>
+    <button class="window-btn" data-scene="mountains">Mountains</button>
+    <button class="window-btn" data-scene="forest">Forest</button>
+    <button class="window-btn" data-scene="city">City Lights</button>
+  </div>
+</section>
+
+<!-- ================= SECTION 4: EMPTY SEAT ================= -->
+<section id="compartment">
+  <div class="eyebrow fade-in">Section Four</div>
+  <h2 class="section-title fade-in">The Empty Seat</h2>
+  <p class="section-sub fade-in">Not every seat needs to be filled. Some are reserved for the person you're becoming.</p>
+  <div class="compartment-scene fade-in">
+    <div class="seat" id="empty-seat">
+      <div class="seat-glow"></div>
+      <div class="seat-back"></div>
+      <div class="seat-base"></div>
+      <div class="seat-label">Reserved For You</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 5: DESTINATION BOARD ================= -->
+<section id="board-section">
+  <div class="eyebrow fade-in">Section Five</div>
+  <h2 class="section-title fade-in">Destination Board</h2>
+  <p class="section-sub fade-in">Every platform leads somewhere different. Choose the one calling to you tonight.</p>
+  <div class="departure-board fade-in" id="departure-board">
+    <div class="board-header">
+      <span>Time</span><span>Destination</span><span>Status</span>
+    </div>
+    <div id="board-rows"></div>
+  </div>
+</section>
+
+<!-- ================= SECTION 6: SUNRISE ARRIVAL ================= -->
+<section id="sunrise">
+  <div class="sun-disc"></div>
+  <div class="eyebrow fade-in">Final Stop</div>
+  <h2 class="arrival-title fade-in">The Rain Has Stopped.<br>The Sky Is Golden.</h2>
+  <p class="arrival-sub fade-in">You have arrived — carrying everything you needed, and nothing you didn't.</p>
+</section>
+
+<!-- ================= FINAL ================= -->
+<section id="final">
+  <h2 class="final-title fade-in">Every Journey Changes Us.</h2>
+  <p class="final-sub fade-in">Thank You For Riding.</p>
+  <p class="final-made fade-in">Made With ❤️ By DREAMVERSE</p>
+</section>
+
+<footer>© DREAMVERSE — Creating Digital Experiences</footer>
+
+<!-- ================= MODAL ================= -->
+<div class="sky-modal" id="sky-modal">
+  <div class="sky-modal-box">
+    <div class="sky-modal-icon" id="modal-icon">— MEMORY —</div>
+    <p class="sky-modal-quote" id="modal-quote"></p>
+    <button class="sky-modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+/* ===================================================================
+   SCROLL PROGRESS
+=================================================================== */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+});
+
+/* ===================================================================
+   FADE-IN ON SCROLL
+=================================================================== */
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold:0.2 });
+document.querySelectorAll('.fade-in').forEach(el=>observer.observe(el));
+
+/* ===================================================================
+   GLOBAL RAIN CANVAS
+=================================================================== */
+const rainCanvas = document.getElementById('rain-canvas');
+const rctx = rainCanvas.getContext('2d');
+let raindrops = [];
+let rainIntensity = 1;
+
+function resizeRain(){
+  rainCanvas.width = window.innerWidth;
+  rainCanvas.height = window.innerHeight;
+  raindrops = [];
+  const count = Math.floor((rainCanvas.width * rainCanvas.height) / 9000);
+  for(let i=0;i<count;i++){
+    raindrops.push({
+      x: Math.random()*rainCanvas.width,
+      y: Math.random()*rainCanvas.height,
+      len: 10 + Math.random()*16,
+      speed: 5 + Math.random()*7,
+      opacity: 0.15 + Math.random()*0.3
+    });
+  }
+}
+window.addEventListener('resize', resizeRain);
+resizeRain();
+
+function drawRain(){
+  rctx.clearRect(0,0,rainCanvas.width, rainCanvas.height);
+  rctx.strokeStyle = 'rgba(242,193,78,0.06)';
+  rctx.lineWidth = 1;
+  for(const d of raindrops){
+    rctx.beginPath();
+    rctx.strokeStyle = `rgba(200,220,235,${d.opacity * rainIntensity})`;
+    rctx.moveTo(d.x, d.y);
+    rctx.lineTo(d.x - 2, d.y + d.len);
+    rctx.stroke();
+    d.y += d.speed * rainIntensity;
+    d.x -= 0.6 * rainIntensity;
+    if(d.y > rainCanvas.height){
+      d.y = -20;
+      d.x = Math.random()*rainCanvas.width;
+    }
+  }
+  requestAnimationFrame(drawRain);
+}
+drawRain();
+
+/* ===================================================================
+   OPENING TRAIN WINDOWS (generate)
+=================================================================== */
+const openingWindows = document.getElementById('opening-windows');
+for(let i=0;i<9;i++){
+  const w = document.createElement('div');
+  w.className = 'train-win';
+  openingWindows.appendChild(w);
+}
+
+/* ===================================================================
+   MODAL
+=================================================================== */
+const modal = document.getElementById('sky-modal');
+const modalQuote = document.getElementById('modal-quote');
+const modalIcon = document.getElementById('modal-icon');
+function openModal(text, icon){
+  modalQuote.textContent = text;
+  modalIcon.textContent = icon || '— MEMORY —';
+  modal.classList.add('open');
+}
+function closeModal(){ modal.classList.remove('open'); }
+modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+
+/* ===================================================================
+   SECTION 1: AMBIENT RAIN SOUND (WebAudio synthesized, no external files)
+=================================================================== */
+let audioCtx, noiseSource, gainNode, isPlaying = false;
+const soundBtn = document.getElementById('sound-toggle');
+
+function startRainSound(){
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const bufferSize = 2 * audioCtx.sampleRate;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++){ data[i] = (Math.random()*2-1) * 0.5; }
+
+  noiseSource = audioCtx.createBufferSource();
+  noiseSource.buffer = buffer;
+  noiseSource.loop = true;
+
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1000;
+  filter.Q.value = 0.6;
+
+  gainNode = audioCtx.createGain();
+  gainNode.gain.value = 0;
+
+  noiseSource.connect(filter);
+  filter.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  noiseSource.start(0);
+  gainNode.gain.linearRampToValueAtTime(0.06, audioCtx.currentTime + 1.2);
+}
+
+soundBtn.addEventListener('click', ()=>{
+  if(!isPlaying){
+    startRainSound();
+    isPlaying = true;
+    soundBtn.textContent = '🔈 Stop Ambient Rain';
+    soundBtn.classList.add('active');
+  } else {
+    if(gainNode){ gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6); }
+    setTimeout(()=>{ if(noiseSource) noiseSource.stop(); if(audioCtx) audioCtx.close(); }, 700);
+    isPlaying = false;
+    soundBtn.textContent = '🔊 Play Ambient Rain';
+    soundBtn.classList.remove('active');
+  }
+});
+
+/* ===================================================================
+   SECTION 2: TICKETS
+=================================================================== */
+const ticketData = [
+  { from:"WHO YOU WERE", to:"WHO YOU'RE BECOMING", note:"You don't need a map for this one. Just the courage to stay on board.", num:"A-2417" },
+  { from:"THE PAST", to:"THE PRESENT", note:"This ticket has no return trip. And that is exactly as it should be.", num:"B-8834" },
+  { from:"WHAT HURT", to:"WHAT HEALED", note:"Some scenery only makes sense once you've traveled far enough to see it.", num:"C-1156" },
+  { from:"UNCERTAINTY", to:"UNDERSTANDING", note:"You are allowed to not know the destination and still trust the direction.", num:"D-9903" },
+];
+const ticketGrid = document.getElementById('ticket-grid');
+ticketData.forEach(t=>{
+  const ticket = document.createElement('div');
+  ticket.className = 'ticket';
+  ticket.innerHTML = `
+    <div class="ticket-punch"></div>
+    <div class="ticket-row"><span>DREAMVERSE RAIL</span><span>№ ${t.num}</span></div>
+    <div class="ticket-route">${t.from} → ${t.to}</div>
+    <div class="ticket-row"><span>ONE WAY</span><span>CLASS: HOPE</span></div>
+    <div class="ticket-note">Tap to read your message</div>
+  `;
+  ticket.addEventListener('click', ()=> openModal(t.note, '— YOUR TICKET —'));
+  ticketGrid.appendChild(ticket);
+});
+
+/* ===================================================================
+   SECTION 3: PASSING WINDOWS
+=================================================================== */
+// mountains
+const mountainLayer = document.getElementById('scene-mountains');
+for(let i=0;i<4;i++){
+  const m = document.createElement('div');
+  m.className = 'scene-shape mountain';
+  m.style.left = (i*26 - 10)+'%';
+  m.style.opacity = 0.4 + (i%2)*0.3;
+  m.style.transform = `scale(${0.8 + (i%3)*0.2})`;
+  mountainLayer.appendChild(m);
+}
+// forest
+const forestLayer = document.getElementById('scene-forest');
+for(let i=0;i<10;i++){
+  const t = document.createElement('div');
+  t.className = 'scene-shape tree';
+  t.style.left = (i*10 + Math.random()*4)+'%';
+  t.style.transform = `scale(${0.6+Math.random()*0.7})`;
+  t.style.opacity = 0.5 + Math.random()*0.4;
+  forestLayer.appendChild(t);
+}
+// city
+const cityLayer = document.getElementById('scene-city');
+for(let i=0;i<8;i++){
+  const b = document.createElement('div');
+  b.className = 'city-block';
+  const w = 30 + Math.random()*40;
+  const h = 60 + Math.random()*140;
+  b.style.width = w+'px';
+  b.style.height = h+'px';
+  b.style.left = (i*13)+'%';
+  const winCount = Math.floor(Math.random()*10)+4;
+  for(let j=0;j<winCount;j++){
+    const dot = document.createElement('span');
+    dot.style.left = (Math.random()*(w-10))+'px';
+    dot.style.top = (Math.random()*(h-10))+'px';
+    b.appendChild(dot);
+  }
+  cityLayer.appendChild(b);
+}
+
+// window rain canvas (inside frame)
+const winRainCanvas = document.getElementById('window-rain-canvas');
+const wrctx = winRainCanvas.getContext('2d');
+let winDrops = [];
+function resizeWinRain(){
+  const rect = winRainCanvas.parentElement.getBoundingClientRect();
+  winRainCanvas.width = rect.width;
+  winRainCanvas.height = rect.height;
+  winDrops = [];
+  for(let i=0;i<80;i++){
+    winDrops.push({ x:Math.random()*winRainCanvas.width, y:Math.random()*winRainCanvas.height, len:14+Math.random()*20, speed:6+Math.random()*8 });
+  }
+}
+window.addEventListener('resize', resizeWinRain);
+setTimeout(resizeWinRain, 300);
+function drawWinRain(){
+  wrctx.clearRect(0,0,winRainCanvas.width, winRainCanvas.height);
+  wrctx.strokeStyle = 'rgba(230,240,250,0.35)';
+  for(const d of winDrops){
+    wrctx.beginPath();
+    wrctx.moveTo(d.x, d.y);
+    wrctx.lineTo(d.x-3, d.y+d.len);
+    wrctx.stroke();
+    d.y += d.speed;
+    if(d.y > winRainCanvas.height){ d.y = -20; d.x = Math.random()*winRainCanvas.width; }
+  }
+  requestAnimationFrame(drawWinRain);
+}
+drawWinRain();
+
+// scene switching
+const windowBtns = document.querySelectorAll('.window-btn');
+const sceneLayers = document.querySelectorAll('.scene-layer');
+const captions = document.querySelectorAll('.window-caption');
+windowBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const target = btn.dataset.scene;
+    windowBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    sceneLayers.forEach(l=> l.classList.remove('active'));
+    document.getElementById('scene-'+target).classList.add('active');
+    captions.forEach(c=> c.classList.remove('active'));
+    document.querySelector(`.window-caption[data-caption="${target}"]`).classList.add('active');
+  });
+});
+
+/* ===================================================================
+   SECTION 4: EMPTY SEAT
+=================================================================== */
+const emptySeat = document.getElementById('empty-seat');
+const seatMessages = [
+  "This seat was never empty. It was always waiting for you to finally sit down and rest.",
+  "You don't have to perform strength here. This seat only asks that you breathe.",
+  "Some of the most important journeys are taken alone — and that's alright.",
+  "Whoever you're missing rode with you further than you realize. Their seat is beside you, always."
+];
+let seatMsgIndex = 0;
+emptySeat.addEventListener('click', ()=>{
+  openModal(seatMessages[seatMsgIndex % seatMessages.length], '— RESERVED FOR YOU —');
+  seatMsgIndex++;
+});
+
+/* ===================================================================
+   SECTION 5: DESTINATION BOARD (flip animation)
+=================================================================== */
+const destinations = [
+  { time:"21:05", name:"HOPE", status:"ON TIME", msg:"Hope doesn't need to be loud to be real. Even a flicker is enough to keep moving toward." },
+  { time:"21:40", name:"ACCEPTANCE", status:"ON TIME", msg:"Acceptance isn't giving up. It's finally setting down what you were never meant to carry alone." },
+  { time:"22:15", name:"HEALING", status:"BOARDING", msg:"Healing rarely looks like triumph. Most days, it simply looks like trying again." },
+  { time:"22:50", name:"NEW BEGINNING", status:"ON TIME", msg:"Every ending you've survived was quietly building the beginning waiting for you now." },
+  { time:"23:30", name:"COURAGE", status:"DEPARTING", msg:"Courage is not the absence of fear. It's boarding the train anyway, fear seated right beside you." },
+];
+
+function flipText(text){
+  return text.split('').map(ch => `<span class="flip-char">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+}
+
+const boardRows = document.getElementById('board-rows');
+destinations.forEach(d=>{
+  const row = document.createElement('div');
+  row.className = 'board-row';
+  row.innerHTML = `
+    <span class="board-time mono">${d.time}</span>
+    <span class="board-dest mono">${flipText(d.name)}</span>
+    <span class="board-status mono">${d.status}</span>
+  `;
+  row.addEventListener('click', ()=> openModal(d.msg, '— DESTINATION: ' + d.name + ' —'));
+  boardRows.appendChild(row);
+});
+
+// re-trigger flip animation periodically for ambiance
+const boardSection = document.getElementById('board-section');
+const boardObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.flip-char').forEach((el,i)=>{
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = `flipIn 0.6s ease both`;
+        el.style.animationDelay = (i*0.02)+'s';
+      });
+    }
+  });
+}, { threshold:0.3 });
+boardObserver.observe(boardSection);
+
+/* ===================================================================
+   SECTION 6: SUNRISE ARRIVAL
+=================================================================== */
+const sunriseSection = document.getElementById('sunrise');
+const sunriseObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && e.intersectionRatio > 0.4){
+      sunriseSection.classList.add('arrived');
+      rainIntensity = 0.15; // rain fades as we approach arrival
+    } else if(!e.isIntersecting){
+      // restore rain intensity when scrolled away (only if before sunrise)
+      const rect = sunriseSection.getBoundingClientRect();
+      if(rect.top > window.innerHeight){ rainIntensity = 1; }
+    }
+  });
+}, { threshold:[0.4] });
+sunriseObserver.observe(sunriseSection);
+</script>
+</body>
+</html>
